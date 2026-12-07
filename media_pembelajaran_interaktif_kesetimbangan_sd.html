@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Kesetimbangan ("=") - Aktivitas Interaktif SD</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* Pengaturan font ceria dan ramah anak SD */
+    body {
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      background-color: #FFFBEB;
+      color: #1E293B;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, .font-display {
+      font-family: 'Fredoka', 'Plus Jakarta Sans', sans-serif;
+    }
+
+    /* Pola latar belakang titik lembut */
+    .bg-polkadot {
+      background-color: #FFFBEB;
+      background-image: radial-gradient(#FDE68A 1.75px, transparent 1.75px);
+      background-size: 24px 24px;
+    }
+
+    /* Animasi kemiringan gantungan baju / neraca */
+    .hanger-pivot {
+      transform-origin: 210px 66px;
+      transition: transform 0.55s cubic-bezier(0.34, 1.45, 0.64, 1);
+    }
+
+    /* Animasi goyangan saat seimbang atau ada aksi */
+    @keyframes gentleBounce {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    .animate-pop {
+      animation: gentleBounce 0.45s ease;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+
+    .animate-float {
+      animation: floatSlow 2.6s ease-in-out infinite;
+    }
+
+    /* Efek tombol timbul ramah sentuh */
+    .btn-3d {
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+    .btn-3d:active:not(:disabled) {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 0 rgba(15, 23, 42, 0.18) !important;
+    }
+
+    /* Kelereng 3D sederhana */
+    .marble-red {
+      background: radial-gradient(circle at 32% 28%, #FCA5A5 0%, #EF4444 45%, #991B1B 100%);
+      box-shadow: 0 2px 4px rgba(153, 27, 27, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    .marble-blue {
+      background: radial-gradient(circle at 32% 28%, #93C5FD 0%, #3B82F6 45%, #1D4ED8 100%);
+      box-shadow: 0 2px 4px rgba(29, 78, 216, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+    }
+
+    /* Highlight target wadah saat kartu dipilih atau di-drag */
+    .drop-active {
+      outline: 3px dashed #0D9488;
+      outline-offset: 2px;
+      background-color: rgba(204, 251, 241, 0.55) !important;
+    }
+  </style>
+</head>
+<body class="bg-polkadot min-h-screen flex flex-col">
+
+  <!-- Header Utama Aplikasi -->
+  <header class="w-full bg-white/95 backdrop-blur border-b-4 border-amber-300 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-col lg:flex-row items-center justify-between gap-3">
+      <!-- Judul & Identitas Materi -->
+      <div class="flex items-center gap-3 w-full lg:w-auto justify-between lg:justify-start">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-teal-500 to-emerald-600 text-white flex items-center justify-center font-display text-2xl font-bold shadow-md border-2 border-teal-200 shrink-0">
+            =
+          </div>
+          <div>
+            <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300">
+              <span>F. Aktivitas Interaktif</span>
+              <span>•</span>
+              <span>Kelas 1–2 SD</span>
+            </div>
+            <h1 class="font-display text-xl sm:text-2xl font-bold text-slate-800 leading-tight">
+              Bermain Kesetimbangan (<span class="text-teal-600">=</span>)
+            </h1>
+          </div>
+        </div>
+
+        <!-- Tombol Panduan Singkat (Mobile & Desktop) -->
+        <button
+          id="btnToggleGuide"
+          type="button"
+          class="btn-3d px-3.5 py-2.5 rounded-2xl bg-sky-100 hover:bg-sky-200 text-sky-900 font-bold text-sm border-2 border-sky-300 shadow-[0_3px_0_0_#7DD3FC] flex items-center gap-1.5 shrink-0"
+          aria-expanded="false"
+        >
+          <span>📘</span>
+          <span class="hidden sm:inline">Panduan Guru & Siswa</span>
+          <span class="sm:hidden">Panduan</span>
+        </button>
+      </div>
+
+      <!-- Navigasi Tab Aktivitas 1 & Aktivitas 2 -->
+      <nav class="grid grid-cols-2 gap-2.5 w-full lg:w-auto" aria-label="Pilihan Aktivitas">
+        <button
+          id="tabAct1"
+          type="button"
+          onclick="switchActivity(1)"
+          class="btn-3d px-3 sm:px-5 py-3 rounded-2xl font-display font-semibold text-sm sm:text-base text-left sm:text-center border-2 transition-all bg-teal-600 text-white border-teal-700 shadow-[0_4px_0_0_#115E59]"
+        >
+          <span class="block text-[11px] font-sans font-extrabold uppercase tracking-wider opacity-90">Aktivitas 1</span>
+          <span>⚖️ Neraca Gantungan Baju</span>
+        </button>
+
+        <button
+          id="tabAct2"
+          type="button"
+          onclick="switchActivity(2)"
+          class="btn-3d px-3 sm:px-5 py-3 rounded-2xl font-display font-semibold text-sm sm:text-base text-left sm:text-center border-2 transition-all bg-white text-slate-700 hover:bg-amber-50 border-amber-300 shadow-[0_4px_0_0_#FCD34D]"
+        >
+          <span class="block text-[11px] font-sans font-extrabold uppercase tracking-wider text-amber-700">Aktivitas 2</span>
+          <span>🃏 Kartu Pasangan Sama Dengan</span>
+        </button>
+      </nav>
+    </div>
+
+    <!-- Panel Panduan Singkat Guru & Siswa (Bisa dibuka/tutup) -->
+    <div id="guidePanel" class="hidden bg-sky-50 border-t-2 border-sky-200">
+      <div class="max-w-6xl mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
+        <div class="bg-white rounded-2xl p-4 border-2 border-teal-200 shadow-xs">
+          <h2 class="font-display text-base font-bold text-teal-800 mb-1.5 flex items-center gap-2">
+            <span>⚖️</span> Panduan Aktivitas 1: Neraca Gantungan Baju
+          </h2>
+          <ol class="list-decimal list-inside space-y-1 text-slate-700 leading-relaxed">
+            <li>Tekan <strong>"Kartu Tugas Guru"</strong> untuk menentukan jumlah kelereng di kantong kiri (atau atur sendiri di mode bebas).</li>
+            <li>Tambahkan atau kurangi kelereng di <strong>kantong kanan</strong> hingga neraca berada pada posisi <strong>SEIMBANG</strong>.</li>
+            <li>Periksa kalimat matematika (contoh: <code class="bg-teal-50 px-1.5 py-0.5 rounded font-bold text-teal-700">6 = 6</code>) lalu tekan <strong>"Catat ke Tabel"</strong>.</li>
+          </ol>
+          <p class="mt-2 text-xs font-semibold text-teal-700 bg-teal-50 px-3 py-1.5 rounded-xl">
+            💡 Umpan balik: Berhasil apabila neraca seimbang dan kalimat "=" ditulis dengan tepat.
+          </p>
+        </div>
+
+        <div class="bg-white rounded-2xl p-4 border-2 border-amber-300 shadow-xs">
+          <h2 class="font-display text-base font-bold text-amber-900 mb-1.5 flex items-center gap-2">
+            <span>🃏</span> Panduan Aktivitas 2: Kartu Pasangan Sama Dengan
+          </h2>
+          <ol class="list-decimal list-inside space-y-1 text-slate-700 leading-relaxed">
+            <li>Pilih atau seret kartu (<code class="font-bold">3 + 3</code>, <code class="font-bold">6</code>, <code class="font-bold">4 + 2</code>, <code class="font-bold">5 + 1</code>, <code class="font-bold">2 + 2</code>, <code class="font-bold">4</code>, <code class="font-bold">1 + 3</code>, <code class="font-bold">7 + 0</code>, <code class="font-bold">7</code>) ke wadah dengan nilai yang sama.</li>
+            <li>Perhatikan kalimat <strong>"="</strong> yang terbentuk secara otomatis pada setiap kelompok.</li>
+            <li>Tuliskan alasan mengapa kartu-kartu tersebut dikelompokkan bersama, lalu tekan <strong>"Periksa Kelompok"</strong>.</li>
+          </ol>
+          <p class="mt-2 text-xs font-semibold text-amber-800 bg-amber-50 px-3 py-1.5 rounded-xl">
+            💡 Umpan balik: Berhasil apabila kartu dikelompokkan dengan benar dan alasan dijelaskan.
+          </p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Konten Utama -->
+  <main class="flex-1 max-w-6xl w-full mx-auto px-3 sm:px-6 py-5 sm:py-7">
+
+    <!-- ========================================================= -->
+    <!-- AKTIVITAS 1: NERACA GANTUNGAN BAJU                         -->
+    <!-- ========================================================= -->
+    <section id="sectionAct1" aria-label="Aktivitas 1: Neraca Gantungan Baju" class="space-y-6">
+      <!-- Banner Kartu Tugas Guru & Status Neraca -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-200 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3 sm:gap-4">
+          <button
+            id="btnTaskCard"
+            type="button"
+            onclick="drawTeacherTaskCard()"
+            class="btn-3d px-5 py-3.5 rounded-2xl bg-gradient-to-r from-amber-400 to-orange-400 hover:from-amber-500 hover:to-orange-500 text-slate-900 font-display font-bold text-base sm:text-lg border-2 border-amber-600 shadow-[0_4px_0_0_#B45309] flex items-center justify-center gap-2 shrink-0"
+          >
+            <span class="text-xl">📋</span>
+            <span>Kartu Tugas Guru</span>
+          </button>
+
+          <div id="taskCardDisplay" class="bg-amber-50 border-2 border-dashed border-amber-300 rounded-2xl px-4 py-2.5 flex-1">
+            <div class="text-xs font-extrabold uppercase tracking-wider text-amber-700">Kartu Tugas Aktif</div>
+            <div id="taskCardText" class="font-display text-base sm:text-lg font-bold text-slate-800">
+              Letakkan <span class="text-red-600 underline decoration-wavy">6</span> kelereng di kantong kiri, lalu seimbangkan kantong kanan!
+            </div>
+          </div>
+        </div>
+
+        <!-- Indikator Status Keseimbangan -->
+        <div class="flex flex-row md:flex-col items-center md:items-end justify-between gap-2 shrink-0">
+          <div id="balanceBadge" class="px-4 py-2 rounded-2xl font-display font-bold text-sm sm:text-base border-2 bg-blue-100 text-blue-900 border-blue-300 flex items-center gap-2">
+            <span id="balanceIcon">⬇️</span>
+            <span id="balanceLabel">Kanan Lebih Ringan</span>
+          </div>
+          <div class="text-xs font-bold text-slate-500">
+            Total Kelereng: <span id="totalMarbleCount" class="text-slate-800">6</span> / 20 butir
+          </div>
+        </div>
+      </div>
+
+      <!-- Grid Utama Aktivitas 1: Simulasi Visual Neraca + Kontrol Kantong -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+
+        <!-- Kolom Kiri (7/12): Visualisasi Interaktif Neraca Gantungan Baju -->
+        <div class="lg:col-span-7 bg-white rounded-3xl p-4 sm:p-6 border-2 border-teal-200 shadow-sm">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div>
+              <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+                Simulasi Neraca Gantungan Baju
+              </h2>
+              <p class="text-xs sm:text-sm text-slate-600">
+                Kelereng merah = <span class="font-bold text-red-600">Kantong Kiri</span> • Kelereng biru = <span class="font-bold text-blue-600">Kantong Kanan</span>
+              </p>
+            </div>
+            <span class="px-3 py-1 rounded-full bg-teal-50 text-teal-800 border border-teal-200 text-xs font-extrabold">
+              Maks. 20 Kelereng
+            </span>
+          </div>
+
+          <!-- Canvas / SVG Neraca Gantungan Baju -->
+          <div class="relative w-full bg-gradient-to-b from-sky-100 via-sky-50 to-emerald-50 rounded-2xl border-2 border-sky-200 overflow-hidden pt-2 pb-4 px-2">
+            <svg id="hangerSvg" viewBox="0 0 420 270" class="w-full h-auto max-h-[340px] mx-auto select-none" role="img" aria-label="Visualisasi neraca gantungan baju dengan kantong kiri dan kanan">
+              <!-- Tiang penyangga & kait gantung -->
+              <line x1="210" y1="0" x2="210" y2="34" stroke="#64748B" stroke-width="5" stroke-linecap="round" />
+              <circle cx="210" cy="36" r="6" fill="#F59E0B" stroke="#B45309" stroke-width="2.5" />
+
+              <!-- Bagian gantungan baju yang berputar sesuai selisih kiri & kanan -->
+              <g id="hangerGroup" class="hanger-pivot">
+                <!-- Leher gantungan baju -->
+                <path d="M 210 42 C 210 56, 224 58, 210 66" fill="none" stroke="#0D9488" stroke-width="6" stroke-linecap="round" />
+                <!-- Palang utama gantungan baju -->
+                <path d="M 210 66 L 78 134 Q 72 137 78 140 L 342 140 Q 348 137 342 134 Z" fill="#14B8A6" stroke="#0F766E" stroke-width="3" stroke-linejoin="round" />
+                <!-- Hiasan tengah gantungan -->
+                <circle cx="210" cy="76" r="6" fill="#FEF08A" stroke="#0F766E" stroke-width="2" />
+
+                <!-- Tali & Kantong Kiri -->
+                <line x1="96" y1="138" x2="96" y2="168" stroke="#D97706" stroke-width="3" stroke-dasharray="4 2" />
+                <path d="M 62 168 L 130 168 L 138 238 Q 138 248 126 248 L 66 248 Q 54 248 54 238 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="3" />
+                <rect x="64" y="164" width="64" height="8" rx="4" fill="#F59E0B" />
+                <text x="96" y="187" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#92400E">KIRI</text>
+
+                <!-- Tali & Kantong Kanan -->
+                <line x1="324" y1="138" x2="324" y2="168" stroke="#D97706" stroke-width="3" stroke-dasharray="4 2" />
+                <path d="M 290 168 L 358 168 L 366 238 Q 366 248 354 248 L 294 248 Q 282 248 282 238 Z" fill="#FEF3C7" stroke="#D97706" stroke-width="3" />
+                <rect x="292" y="164" width="64" height="8" rx="4" fill="#F59E0B" />
+                <text x="324" y="187" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="700" fill="#92400E">KANAN</text>
+
+                <!-- Tempat kelereng digambar dinamis via JavaScript -->
+                <g id="svgMarblesLeft"></g>
+                <g id="svgMarblesRight"></g>
+              </g>
+            </svg>
+
+            <!-- Tanda Status Keseimbangan di Bawah Neraca -->
+            <div class="mt-2 flex justify-center">
+              <div id="balanceMessageBanner" class="px-4 py-2 rounded-2xl text-center font-bold text-xs sm:text-sm bg-white/90 border border-slate-200 text-slate-700 shadow-xs">
+                Tambahkan kelereng ke kantong kanan sampai jumlahnya sama dengan kantong kiri!
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Kontrol Kantong Kiri & Kantong Kanan -->
+          <div class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Kontrol Kantong Kiri -->
+            <div class="bg-red-50/80 border-2 border-red-200 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-red-800 text-base flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full marble-red inline-block"></span>
+                  Kantong Kiri
+                </span>
+                <span id="countLeftDisplay" class="font-display text-2xl font-bold text-red-700 bg-white px-3 py-0.5 rounded-xl border border-red-200">
+                  6
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="changeMarble('left', -1)"
+                  class="btn-3d py-2.5 px-3 rounded-xl bg-white hover:bg-red-100 text-red-700 font-display font-bold text-lg border-2 border-red-300 shadow-[0_3px_0_0_#FCA5A5]"
+                  aria-label="Kurangi kelereng kantong kiri"
+                >
+                  − Kurang
+                </button>
+                <button
+                  type="button"
+                  onclick="changeMarble('left', 1)"
+                  class="btn-3d py-2.5 px-3 rounded-xl bg-red-500 hover:bg-red-600 text-white font-display font-bold text-lg border-2 border-red-700 shadow-[0_3px_0_0_#991B1B]"
+                  aria-label="Tambah kelereng kantong kiri"
+                >
+                  + Tambah
+                </button>
+              </div>
+            </div>
+
+            <!-- Kontrol Kantong Kanan -->
+            <div class="bg-blue-50/80 border-2 border-blue-200 rounded-2xl p-3.5">
+              <div class="flex items-center justify-between mb-2">
+                <span class="font-display font-bold text-blue-800 text-base flex items-center gap-1.5">
+                  <span class="w-3.5 h-3.5 rounded-full marble-blue inline-block"></span>
+                  Kantong Kanan
+                </span>
+                <span id="countRightDisplay" class="font-display text-2xl font-bold text-blue-700 bg-white px-3 py-0.5 rounded-xl border border-blue-200">
+                  0
+                </span>
+              </div>
+              <div class="grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onclick="changeMarble('right', -1)"
+                  class="btn-3d py-2.5 px-3 rounded-xl bg-white hover:bg-blue-100 text-blue-700 font-display font-bold text-lg border-2 border-blue-300 shadow-[0_3px_0_0_#93C5FD]"
+                  aria-label="Kurangi kelereng kantong kanan"
+                >
+                  − Kurang
+                </button>
+                <button
+                  type="button"
+                  onclick="changeMarble('right', 1)"
+                  class="btn-3d py-2.5 px-3 rounded-xl bg-blue-500 hover:bg-blue-600 text-white font-display font-bold text-lg border-2 border-blue-700 shadow-[0_3px_0_0_#1D4ED8]"
+                  aria-label="Tambah kelereng kantong kanan"
+                >
+                  + Tambah
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Kolom Kanan (5/12): Kalimat Matematika & Tabel Pencatatan -->
+        <div class="lg:col-span-5 space-y-5">
+          <!-- Kotak Kalimat Matematika & Tombol Catat -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-teal-200 shadow-sm">
+            <h2 class="font-display text-xl font-bold text-slate-800 mb-1">
+              Kalimat Matematika
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-600 mb-3">
+              Saat neraca seimbang, tuliskan atau periksa kalimat <strong class="text-teal-700">"="</strong> lalu catat ke tabel!
+            </p>
+
+            <!-- Preview Otomatis -->
+            <div class="bg-slate-50 border-2 border-slate-200 rounded-2xl p-3 mb-3 flex items-center justify-between gap-2">
+              <div>
+                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Kalimat Otomatis</div>
+                <div id="autoMathSentence" class="font-display text-xl sm:text-2xl font-bold text-teal-700">
+                  6 ≠ 0
+                </div>
+              </div>
+              <button
+                type="button"
+                onclick="useAutoSentence()"
+                class="btn-3d px-3 py-2 rounded-xl bg-teal-100 hover:bg-teal-200 text-teal-900 font-bold text-xs border border-teal-300"
+              >
+                Pakai Kalimat Ini
+              </button>
+            </div>
+
+            <!-- Input Kalimat Matematika Siswa -->
+            <label for="inputMathSentence" class="block text-xs font-extrabold uppercase tracking-wider text-slate-600 mb-1.5">
+              Tulis Kalimat Matematika Kamu:
+            </label>
+            <input
+              id="inputMathSentence"
+              type="text"
+              placeholder="Contoh: 6 = 6"
+              class="w-full px-4 py-3 rounded-2xl border-2 border-slate-300 focus:border-teal-500 focus:outline-none font-display text-lg font-bold text-slate-800 bg-white mb-3"
+            />
+
+            <!-- Area Umpan Balik Aktivitas 1 -->
+            <div id="act1Feedback" class="hidden rounded-2xl p-3 text-xs sm:text-sm font-bold mb-3 border-2"></div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onclick="recordBalanceToTable()"
+                class="btn-3d py-3 px-4 rounded-2xl bg-teal-600 hover:bg-teal-700 text-white font-display font-bold text-base border-2 border-teal-800 shadow-[0_4px_0_0_#115E59] flex items-center justify-center gap-2"
+              >
+                <span>✍️</span>
+                <span>Catat ke Tabel</span>
+              </button>
+              <button
+                type="button"
+                onclick="resetBalanceSimulation()"
+                class="btn-3d py-3 px-4 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-base border-2 border-slate-300 shadow-[0_4px_0_0_#CBD5E1] flex items-center justify-center gap-2"
+              >
+                <span>🔄</span>
+                <span>Ulangi</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Tabel Pencatatan: Kiri | Kanan | Kalimat -->
+          <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-emerald-300 shadow-sm">
+            <div class="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h3 class="font-display text-lg sm:text-xl font-bold text-slate-800">
+                  Tabel Hasil Percobaan
+                </h3>
+                <p class="text-xs text-slate-500">Catatan jumlah kelereng kiri, kanan, dan kalimatnya</p>
+              </div>
+              <button
+                type="button"
+                onclick="clearBalanceTable()"
+                class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 font-bold text-xs border border-rose-200"
+              >
+                Hapus Tabel
+              </button>
+            </div>
+
+            <div class="overflow-x-auto rounded-2xl border-2 border-teal-700">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-teal-700 text-white font-display text-sm sm:text-base">
+                    <th class="py-2.5 px-3 border-r border-teal-600 w-1/4 text-center">Kiri</th>
+                    <th class="py-2.5 px-3 border-r border-teal-600 w-1/4 text-center">Kanan</th>
+                    <th class="py-2.5 px-3 w-1/2">Kalimat</th>
+                  </tr>
+                </thead>
+                <tbody id="balanceTableBody" class="divide-y divide-slate-200 text-sm sm:text-base font-bold text-slate-800">
+                  <!-- Baris tabel diisi melalui JavaScript -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- AKTIVITAS 2: KARTU PASANGAN SAMA DENGAN                   -->
+    <!-- ========================================================= -->
+    <section id="sectionAct2" aria-label="Aktivitas 2: Kartu Pasangan Sama Dengan" class="hidden space-y-6">
+      <!-- Header Kontrol Aktivitas 2 -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-amber-300 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
+        <div>
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-300 mb-1">
+            <span>🃏 Aktivitas 2</span>
+            <span>•</span>
+            <span id="act2ModeBadge">Mode Klasik</span>
+          </div>
+          <h2 class="font-display text-xl sm:text-2xl font-bold text-slate-800">
+            Kartu Pasangan Sama Dengan
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-600">
+            Ketuk/pilih kartu lalu ketuk wadah kelompok nilainya (atau seret kartu langsung ke wadah), lalu tulis alasanmu!
+          </p>
+        </div>
+
+        <div class="flex flex-wrap gap-2.5 shrink-0">
+          <button
+            type="button"
+            onclick="shuffleAct2Cards()"
+            class="btn-3d px-4 py-2.5 rounded-2xl bg-amber-400 hover:bg-amber-500 text-slate-900 font-display font-bold text-sm sm:text-base border-2 border-amber-600 shadow-[0_3px_0_0_#B45309] flex items-center gap-1.5"
+          >
+            <span>🔀</span>
+            <span>Acak Ulang</span>
+          </button>
+          <button
+            id="btnChallengeMode"
+            type="button"
+            onclick="toggleChallengeMode()"
+            class="btn-3d px-4 py-2.5 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-display font-bold text-sm sm:text-base border-2 border-purple-300 shadow-[0_3px_0_0_#C084FC] flex items-center gap-1.5"
+          >
+            <span>⚡</span>
+            <span>Mode Tantangan</span>
+          </button>
+          <button
+            type="button"
+            onclick="resetAct2()"
+            class="btn-3d px-4 py-2.5 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-display font-bold text-sm sm:text-base border-2 border-slate-300 shadow-[0_3px_0_0_#CBD5E1] flex items-center gap-1.5"
+          >
+            <span>🔄</span>
+            <span>Reset Semua</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Bank Kartu yang Belum Dikelompokkan -->
+      <div class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-sky-200 shadow-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+          <h3 class="font-display text-lg font-bold text-slate-800 flex items-center gap-2">
+            <span>📥</span>
+            <span>Tumpukan Kartu Kamu</span>
+          </h3>
+          <span id="unassignedCounter" class="px-3 py-1 rounded-full bg-sky-50 text-sky-800 border border-sky-200 text-xs font-extrabold">
+            9 kartu tersisa
+          </span>
+        </div>
+
+        <div
+          id="cardPool"
+          ondragover="handleDragOver(event)"
+          ondrop="handleDropToPool(event)"
+          class="min-h-[96px] p-3 rounded-2xl bg-sky-50/70 border-2 border-dashed border-sky-300 flex flex-wrap items-center gap-3 transition-colors"
+        >
+          <!-- Kartu-kartu dirender oleh JavaScript -->
+        </div>
+        <p id="selectedCardHint" class="mt-2 text-xs font-bold text-teal-700 hidden">
+          ✨ Kartu terpilih! Sekarang ketuk salah satu wadah kelompok (Nilai 4, Nilai 6, atau Nilai 7) di bawah ini.
+        </p>
+      </div>
+
+      <!-- 3 Wadah Kelompok Nilai: Nilai 4, Nilai 6, Nilai 7 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Kelompok Nilai 4 -->
+        <div
+          id="groupBox-4"
+          onclick="handleGroupBoxClick(4)"
+          ondragover="handleDragOver(event, 4)"
+          ondragleave="handleDragLeave(4)"
+          ondrop="handleDropToGroup(event, 4)"
+          class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-rose-300 shadow-sm flex flex-col justify-between transition-all cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3.5 py-1 rounded-full bg-rose-100 text-rose-800 font-display font-bold text-base border border-rose-300">
+                Kelompok Nilai 4
+              </span>
+              <span id="statusBadge-4" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                Belum diperiksa
+              </span>
+            </div>
+
+            <!-- Area Kartu di Kelompok 4 -->
+            <div id="groupCards-4" class="min-h-[118px] p-3 rounded-2xl bg-rose-50/60 border-2 border-dashed border-rose-200 flex flex-wrap content-start gap-2 mb-3">
+              <p class="text-xs text-rose-400 font-semibold w-full text-center py-6">
+                Letakkan kartu yang bernilai 4 di sini
+              </p>
+            </div>
+
+            <!-- Kalimat "=" Otomatis -->
+            <div class="bg-rose-50 border border-rose-200 rounded-2xl p-3 mb-3">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-rose-700 mb-0.5">
+                Kalimat "=" Kelompok Ini
+              </div>
+              <div id="equation-4" class="font-display text-base sm:text-lg font-bold text-slate-800 break-words">
+                (Belum ada kartu)
+              </div>
+            </div>
+
+            <!-- Kolom Alasan Siswa -->
+            <label for="reason-4" class="block text-xs font-bold text-slate-700 mb-1">
+              Mengapa kartu-kartu ini dikelompokkan bersama?
+            </label>
+            <textarea
+              id="reason-4"
+              rows="2"
+              onclick="event.stopPropagation()"
+              oninput="handleReasonInput(4)"
+              placeholder="Contoh: Karena 2 + 2 dan 1 + 3 hasilnya sama-sama 4."
+              class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-rose-400 focus:outline-none text-xs sm:text-sm font-medium text-slate-800 bg-white"
+            ></textarea>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-slate-100">
+            <div id="feedback-4" class="hidden rounded-xl p-2.5 text-xs font-bold mb-2.5 border"></div>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); checkGroup(4);"
+              class="btn-3d w-full py-2.5 px-4 rounded-xl bg-rose-500 hover:bg-rose-600 text-white font-display font-bold text-sm sm:text-base border-2 border-rose-700 shadow-[0_3px_0_0_#9F1239]"
+            >
+              ✓ Periksa Kelompok Nilai 4
+            </button>
+          </div>
+        </div>
+
+        <!-- Kelompok Nilai 6 -->
+        <div
+          id="groupBox-6"
+          onclick="handleGroupBoxClick(6)"
+          ondragover="handleDragOver(event, 6)"
+          ondragleave="handleDragLeave(6)"
+          ondrop="handleDropToGroup(event, 6)"
+          class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-teal-300 shadow-sm flex flex-col justify-between transition-all cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3.5 py-1 rounded-full bg-teal-100 text-teal-800 font-display font-bold text-base border border-teal-300">
+                Kelompok Nilai 6
+              </span>
+              <span id="statusBadge-6" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                Belum diperiksa
+              </span>
+            </div>
+
+            <!-- Area Kartu di Kelompok 6 -->
+            <div id="groupCards-6" class="min-h-[118px] p-3 rounded-2xl bg-teal-50/60 border-2 border-dashed border-teal-200 flex flex-wrap content-start gap-2 mb-3">
+              <p class="text-xs text-teal-500 font-semibold w-full text-center py-6">
+                Letakkan kartu yang bernilai 6 di sini
+              </p>
+            </div>
+
+            <!-- Kalimat "=" Otomatis -->
+            <div class="bg-teal-50 border border-teal-200 rounded-2xl p-3 mb-3">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700 mb-0.5">
+                Kalimat "=" Kelompok Ini
+              </div>
+              <div id="equation-6" class="font-display text-base sm:text-lg font-bold text-slate-800 break-words">
+                (Belum ada kartu)
+              </div>
+            </div>
+
+            <!-- Kolom Alasan Siswa -->
+            <label for="reason-6" class="block text-xs font-bold text-slate-700 mb-1">
+              Mengapa kartu-kartu ini dikelompokkan bersama?
+            </label>
+            <textarea
+              id="reason-6"
+              rows="2"
+              onclick="event.stopPropagation()"
+              oninput="handleReasonInput(6)"
+              placeholder="Contoh: Karena 3 + 3, 4 + 2, dan 5 + 1 semuanya sama dengan 6."
+              class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-teal-500 focus:outline-none text-xs sm:text-sm font-medium text-slate-800 bg-white"
+            ></textarea>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-slate-100">
+            <div id="feedback-6" class="hidden rounded-xl p-2.5 text-xs font-bold mb-2.5 border"></div>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); checkGroup(6);"
+              class="btn-3d w-full py-2.5 px-4 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-display font-bold text-sm sm:text-base border-2 border-teal-800 shadow-[0_3px_0_0_#115E59]"
+            >
+              ✓ Periksa Kelompok Nilai 6
+            </button>
+          </div>
+        </div>
+
+        <!-- Kelompok Nilai 7 -->
+        <div
+          id="groupBox-7"
+          onclick="handleGroupBoxClick(7)"
+          ondragover="handleDragOver(event, 7)"
+          ondragleave="handleDragLeave(7)"
+          ondrop="handleDropToGroup(event, 7)"
+          class="bg-white rounded-3xl p-4 sm:p-5 border-2 border-indigo-300 shadow-sm flex flex-col justify-between transition-all cursor-pointer"
+        >
+          <div>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <span class="px-3.5 py-1 rounded-full bg-indigo-100 text-indigo-800 font-display font-bold text-base border border-indigo-300">
+                Kelompok Nilai 7
+              </span>
+              <span id="statusBadge-7" class="text-xs font-extrabold px-2.5 py-1 rounded-full bg-slate-100 text-slate-600">
+                Belum diperiksa
+              </span>
+            </div>
+
+            <!-- Area Kartu di Kelompok 7 -->
+            <div id="groupCards-7" class="min-h-[118px] p-3 rounded-2xl bg-indigo-50/60 border-2 border-dashed border-indigo-200 flex flex-wrap content-start gap-2 mb-3">
+              <p class="text-xs text-indigo-400 font-semibold w-full text-center py-6">
+                Letakkan kartu yang bernilai 7 di sini
+              </p>
+            </div>
+
+            <!-- Kalimat "=" Otomatis -->
+            <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-3 mb-3">
+              <div class="text-[11px] font-extrabold uppercase tracking-wider text-indigo-700 mb-0.5">
+                Kalimat "=" Kelompok Ini
+              </div>
+              <div id="equation-7" class="font-display text-base sm:text-lg font-bold text-slate-800 break-words">
+                (Belum ada kartu)
+              </div>
+            </div>
+
+            <!-- Kolom Alasan Siswa -->
+            <label for="reason-7" class="block text-xs font-bold text-slate-700 mb-1">
+              Mengapa kartu-kartu ini dikelompokkan bersama?
+            </label>
+            <textarea
+              id="reason-7"
+              rows="2"
+              onclick="event.stopPropagation()"
+              oninput="handleReasonInput(7)"
+              placeholder="Contoh: Karena 7 + 0 dan 7 memiliki nilai yang sama yaitu 7."
+              class="w-full p-2.5 rounded-xl border-2 border-slate-200 focus:border-indigo-500 focus:outline-none text-xs sm:text-sm font-medium text-slate-800 bg-white"
+            ></textarea>
+          </div>
+
+          <div class="mt-3 pt-2 border-t border-slate-100">
+            <div id="feedback-7" class="hidden rounded-xl p-2.5 text-xs font-bold mb-2.5 border"></div>
+            <button
+              type="button"
+              onclick="event.stopPropagation(); checkGroup(7);"
+              class="btn-3d w-full py-2.5 px-4 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-display font-bold text-sm sm:text-base border-2 border-indigo-800 shadow-[0_3px_0_0_#3730A3]"
+            >
+              ✓ Periksa Kelompok Nilai 7
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Ringkasan Kelulusan Aktivitas 2 -->
+      <div id="act2SummaryBanner" class="bg-gradient-to-r from-emerald-50 to-teal-50 border-2 border-emerald-300 rounded-3xl p-4 sm:p-5 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div class="flex items-center gap-3">
+          <div class="w-12 h-12 rounded-2xl bg-emerald-500 text-white flex items-center justify-center text-2xl shadow-xs shrink-0">
+            🌟
+          </div>
+          <div>
+            <h3 class="font-display text-lg font-bold text-emerald-950">
+              Status Penyelesaian Kelompok
+            </h3>
+            <p id="act2ProgressText" class="text-xs sm:text-sm font-semibold text-emerald-800">
+              0 dari 3 kelompok sudah tepat dan memiliki alasan. Yuk coba kelompokkan kartu!
+            </p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="checkAllGroups()"
+          class="btn-3d px-5 py-3 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-display font-bold text-sm sm:text-base border-2 border-emerald-800 shadow-[0_4px_0_0_#065F46] shrink-0 w-full sm:w-auto"
+        >
+          Periksa Semua Kelompok
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Footer Hangat -->
+  <footer class="w-full bg-white/80 border-t border-amber-200 py-4 px-4 text-center text-xs sm:text-sm text-slate-600">
+    Media Pembelajaran Interaktif Matematika SD • Topik Kesetimbangan & Tanda Sama Dengan (<span class="font-bold text-teal-700">=</span>)
+  </footer>
+
+  <script>
+    /* =========================================================================
+       STATE APLIKASI (AKTIVITAS 1 & AKTIVITAS 2)
+       ========================================================================= */
+    const MAX_TOTAL_MARBLES = 20;
+    const TEACHER_TASKS = [3, 4, 5, 6, 7, 8, 9, 10];
+
+    const stateAct1 = {
+      left: 6,
+      right: 0,
+      taskTarget: 6,
+      records: [
+        { left: null, right: null, sentence: null },
+        { left: null, right: null, sentence: null },
+        { left: null, right: null, sentence: null }
+      ]
+    };
+
+    // Kartu utama dari materi gambar: 3 + 3, 6, 4 + 2, 5 + 1, 2 + 2, 4, 1 + 3, 7 + 0, 7
+    const BASE_CARDS = [
+      { id: 'c1', label: '3 + 3', value: 6 },
+      { id: 'c2', label: '6', value: 6 },
+      { id: 'c3', label: '4 + 2', value: 6 },
+      { id: 'c4', label: '5 + 1', value: 6 },
+      { id: 'c5', label: '2 + 2', value: 4 },
+      { id: 'c6', label: '4', value: 4 },
+      { id: 'c7', label: '1 + 3', value: 4 },
+      { id: 'c8', label: '7 + 0', value: 7 },
+      { id: 'c9', label: '7', value: 7 }
+    ];
+
+    // Kartu tambahan untuk Mode Tantangan
+    const CHALLENGE_CARDS = [
+      { id: 'ch1', label: '8 − 2', value: 6 },
+      { id: 'ch2', label: '1 + 6', value: 7 },
+      { id: 'ch3', label: '0 + 4', value: 4 }
+    ];
+
+    const stateAct2 = {
+      challengeMode: false,
+      cards: BASE_CARDS.map(c => ({ ...c, group: null })), // group: null | 4 | 6 | 7
+      selectedCardId: null,
+      draggedCardId: null,
+      reasons: { 4: '', 6: '', 7: '' },
+      groupStatus: { 4: null, 6: null, 7: null } // null | 'correct' | 'error'
+    };
+
+    /* =========================================================================
+       NAVIGASI TAB & PANDUAN
+       ========================================================================= */
+    function switchActivity(actNumber) {
+      const sec1 = document.getElementById('sectionAct1');
+      const sec2 = document.getElementById('sectionAct2');
+      const tab1 = document.getElementById('tabAct1');
+      const tab2 = document.getElementById('tabAct2');
+
+      if (actNumber === 1) {
+        sec1.classList.remove('hidden');
+        sec2.classList.add('hidden');
+
+        tab1.className = 'btn-3d px-3 sm:px-5 py-3 rounded-2xl font-display font-semibold text-sm sm:text-base text-left sm:text-center border-2 transition-all bg-teal-600 text-white border-teal-700 shadow-[0_4px_0_0_#115E59]';
+        tab2.className = 'btn-3d px-3 sm:px-5 py-3 rounded-2xl font-display font-semibold text-sm sm:text-base text-left sm:text-center border-2 transition-all bg-white text-slate-700 hover:bg-amber-50 border-amber-300 shadow-[0_4px_0_0_#FCD34D]';
+      } else {
+        sec1.classList.add('hidden');
+        sec2.classList.remove('hidden');
+
+        tab2.className = 'btn-3d px-3 sm:px-5 py-3 rounded-2xl font-display font-semibold text-sm sm:text-base text-left sm:text-center border-2 transition-all bg-amber-500 text-slate-950 border-amber-700 shadow-[0_4px_0_0_#B45309]';
+        tab1.className = 'btn-3d px-3 sm:px-5 py-3 rounded-2xl font-display font-semibold text-sm sm:text-base text-left sm:text-center border-2 transition-all bg-white text-slate-700 hover:bg-teal-50 border-teal-300 shadow-[0_4px_0_0_#5EEAD4]';
+        renderAct2();
+      }
+    }
+
+    document.getElementById('btnToggleGuide').addEventListener('click', function () {
+      const panel = document.getElementById('guidePanel');
+      const isHidden = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden');
+      this.setAttribute('aria-expanded', String(isHidden));
+    });
+
+    /* =========================================================================
+       LOGIKA AKTIVITAS 1: NERACA GANTUNGAN BAJU
+       ========================================================================= */
+    function drawTeacherTaskCard() {
+      // Pilih target jumlah kelereng awal di kantong kiri yang berbeda jika memungkinkan
+      const candidates = TEACHER_TASKS.filter(n => n !== stateAct1.taskTarget);
+      const nextTarget = candidates[Math.floor(Math.random() * candidates.length)];
+
+      stateAct1.taskTarget = nextTarget;
+      stateAct1.left = nextTarget;
+      stateAct1.right = 0;
+
+      document.getElementById('taskCardText').innerHTML =
+        `Letakkan <span class="text-red-600 underline decoration-wavy">${nextTarget}</span> kelereng di kantong kiri, lalu seimbangkan kantong kanan!`;
+
+      // Kosongkan input agar siswa menulis kalimat baru saat menyeimbangkan
+      document.getElementById('inputMathSentence').value = '';
+      hideAct1Feedback();
+      renderAct1();
+    }
+
+    function changeMarble(side, delta) {
+      hideAct1Feedback();
+      const totalNow = stateAct1.left + stateAct1.right;
+
+      if (delta > 0) {
+        if (totalNow >= MAX_TOTAL_MARBLES) {
+          showAct1Feedback(
+            'error',
+            `Maksimal kelereng adalah ${MAX_TOTAL_MARBLES} butir! Kurangi dulu salah satu kantong ya.`
+          );
+          return;
+        }
+        if (side === 'left') stateAct1.left += 1;
+        else stateAct1.right += 1;
+      } else {
+        if (side === 'left') {
+          if (stateAct1.left <= 0) return;
+          stateAct1.left -= 1;
+        } else {
+          if (stateAct1.right <= 0) return;
+          stateAct1.right -= 1;
+        }
+      }
+
+      // Isi otomatis saran kalimat jika seimbang dan input masih kosong
+      const inputEl = document.getElementById('inputMathSentence');
+      if (stateAct1.left === stateAct1.right && inputEl.value.trim() === '') {
+        inputEl.value = `${stateAct1.left} = ${stateAct1.right}`;
+      }
+
+      renderAct1();
+    }
+
+    function useAutoSentence() {
+      const symbol = stateAct1.left === stateAct1.right ? '=' : '≠';
+      document.getElementById('inputMathSentence').value = `${stateAct1.left} ${symbol} ${stateAct1.right}`;
+      hideAct1Feedback();
+    }
+
+    function resetBalanceSimulation() {
+      stateAct1.left = stateAct1.taskTarget;
+      stateAct1.right = 0;
+      document.getElementById('inputMathSentence').value = '';
+      hideAct1Feedback();
+      renderAct1();
+    }
+
+    function showAct1Feedback(type, message) {
+      const box = document.getElementById('act1Feedback');
+      box.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'bg-rose-50', 'text-rose-900', 'border-rose-300', 'bg-amber-50', 'text-amber-900', 'border-amber-300');
+
+      if (type === 'success') {
+        box.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+      } else if (type === 'error') {
+        box.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-300');
+      } else {
+        box.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300');
+      }
+
+      box.textContent = message;
+    }
+
+    function hideAct1Feedback() {
+      const box = document.getElementById('act1Feedback');
+      box.classList.add('hidden');
+      box.textContent = '';
+    }
+
+    function isValidEqualSentence(rawText, leftVal, rightVal) {
+      // Normalisasi spasi, contoh "6=6" atau " 6 = 6 "
+      const cleaned = rawText.replace(/\s+/g, '');
+      const expected = `${leftVal}=${rightVal}`;
+      return cleaned === expected;
+    }
+
+    function recordBalanceToTable() {
+      const { left, right } = stateAct1;
+      const sentenceInput = document.getElementById('inputMathSentence').value.trim();
+
+      if (left !== right) {
+        showAct1Feedback(
+          'error',
+          `Neraca belum seimbang! Kiri ada ${left} kelereng dan kanan ada ${right} kelereng. Samakan dulu jumlahnya ya.`
+        );
+        return;
+      }
+
+      if (!sentenceInput) {
+        showAct1Feedback(
+          'warning',
+          `Neraca sudah seimbang (${left} dan ${right})! Sekarang tulis kalimat matematikanya, misalnya: ${left} = ${right}`
+        );
+        return;
+      }
+
+      if (!isValidEqualSentence(sentenceInput, left, right)) {
+        showAct1Feedback(
+          'error',
+          `Kalimat "${sentenceInput}" belum tepat. Karena kiri ada ${left} dan kanan ada ${right}, tuliskan "${left} = ${right}".`
+        );
+        return;
+      }
+
+      const formattedSentence = `${left} = ${right}`;
+
+      // Masukkan ke baris kosong pertama atau tambahkan baris baru jika sudah penuh
+      const emptyIndex = stateAct1.records.findIndex(r => r.sentence === null);
+      if (emptyIndex !== -1) {
+        stateAct1.records[emptyIndex] = { left, right, sentence: formattedSentence };
+      } else {
+        stateAct1.records.push({ left, right, sentence: formattedSentence });
+      }
+
+      renderBalanceTable();
+      showAct1Feedback(
+        'success',
+        `Hebat sekali! Neraca seimbang dan kalimat "${formattedSentence}" berhasil dicatat ke tabel.`
+      );
+    }
+
+    function clearBalanceTable() {
+      stateAct1.records = [
+        { left: null, right: null, sentence: null },
+        { left: null, right: null, sentence: null },
+        { left: null, right: null, sentence: null }
+      ];
+      renderBalanceTable();
+      hideAct1Feedback();
+    }
+
+    function renderMarblesSvg(containerId, count, colorClass, centerX) {
+      const container = document.getElementById(containerId);
+      container.innerHTML = '';
+
+      const radius = 6.2;
+      const cols = 4;
+      const spacingX = 14.5;
+      const spacingY = 14;
+      const baseY = 236;
+
+      for (let i = 0; i < count; i++) {
+        const row = Math.floor(i / cols);
+        const col = i % cols;
+        const rowCount = Math.min(cols, count - row * cols);
+        const rowWidth = (rowCount - 1) * spacingX;
+        const cx = centerX - rowWidth / 2 + col * spacingX;
+        const cy = baseY - row * spacingY;
+
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('cx', cx.toFixed(1));
+        circle.setAttribute('cy', cy.toFixed(1));
+        circle.setAttribute('r', String(radius));
+        circle.setAttribute('fill', colorClass === 'red' ? '#EF4444' : '#3B82F6');
+        circle.setAttribute('stroke', colorClass === 'red' ? '#991B1B' : '#1E40AF');
+        circle.setAttribute('stroke-width', '1.6');
+        container.appendChild(circle);
+
+        // Kilau kecil pada kelereng
+        const highlight = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        highlight.setAttribute('cx', (cx - 2).toFixed(1));
+        highlight.setAttribute('cy', (cy - 2).toFixed(1));
+        highlight.setAttribute('r', '1.8');
+        highlight.setAttribute('fill', '#FFFFFF');
+        highlight.setAttribute('opacity', '0.75');
+        container.appendChild(highlight);
+      }
+    }
+
+    function renderBalanceTable() {
+      const tbody = document.getElementById('balanceTableBody');
+      tbody.innerHTML = '';
+
+      stateAct1.records.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = idx % 2 === 1 ? 'bg-teal-50/50' : 'bg-white';
+
+        const tdLeft = document.createElement('td');
+        tdLeft.className = 'py-2.5 px-3 border-r border-slate-200 text-center';
+        tdLeft.textContent = row.left !== null ? String(row.left) : '.......';
+
+        const tdRight = document.createElement('td');
+        tdRight.className = 'py-2.5 px-3 border-r border-slate-200 text-center';
+        tdRight.textContent = row.right !== null ? String(row.right) : '.......';
+
+        const tdSentence = document.createElement('td');
+        tdSentence.className = 'py-2.5 px-3 font-display text-teal-800';
+        tdSentence.textContent = row.sentence !== null ? row.sentence : '.......';
+
+        tr.appendChild(tdLeft);
+        tr.appendChild(tdRight);
+        tr.appendChild(tdSentence);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function renderAct1() {
+      const { left, right } = stateAct1;
+      document.getElementById('countLeftDisplay').textContent = String(left);
+      document.getElementById('countRightDisplay').textContent = String(right);
+      document.getElementById('totalMarbleCount').textContent = String(left + right);
+
+      // Hitung sudut kemiringan gantungan baju:
+      // Jika kiri lebih berat (left > right), sisi kiri turun -> rotasi negatif (-deg)
+      // Jika kanan lebih berat (right > left), sisi kanan turun -> rotasi positif (+deg)
+      const diff = right - left;
+      const angle = Math.max(-14, Math.min(14, diff * 2.4));
+      document.getElementById('hangerGroup').setAttribute('transform', `rotate(${angle.toFixed(1)} 210 66)`);
+
+      renderMarblesSvg('svgMarblesLeft', left, 'red', 96);
+      renderMarblesSvg('svgMarblesRight', right, 'blue', 324);
+
+      const badge = document.getElementById('balanceBadge');
+      const icon = document.getElementById('balanceIcon');
+      const label = document.getElementById('balanceLabel');
+      const banner = document.getElementById('balanceMessageBanner');
+      const autoSentence = document.getElementById('autoMathSentence');
+
+      badge.className = 'px-4 py-2 rounded-2xl font-display font-bold text-sm sm:text-base border-2 flex items-center gap-2';
+
+      if (left === right) {
+        badge.classList.add('bg-emerald-100', 'text-emerald-900', 'border-emerald-400');
+        icon.textContent = '⚖️';
+        label.textContent = 'Seimbang (=)';
+        autoSentence.textContent = `${left} = ${right}`;
+        autoSentence.className = 'font-display text-xl sm:text-2xl font-bold text-emerald-700';
+        banner.className = 'mt-2 flex justify-center';
+        banner.innerHTML = `<div class="px-4 py-2 rounded-2xl text-center font-bold text-xs sm:text-sm bg-emerald-100 border-2 border-emerald-400 text-emerald-900 shadow-xs">🎉 Keren! Neraca seimbang: ${left} sama dengan ${right} (${left} = ${right})</div>`;
+      } else if (left > right) {
+        badge.classList.add('bg-red-100', 'text-red-900', 'border-red-300');
+        icon.textContent = '⬇️';
+        label.textContent = 'Kiri Lebih Berat';
+        autoSentence.textContent = `${left} ≠ ${right}`;
+        autoSentence.className = 'font-display text-xl sm:text-2xl font-bold text-red-600';
+        banner.innerHTML = `<div class="px-4 py-2 rounded-2xl text-center font-bold text-xs sm:text-sm bg-white/90 border border-red-200 text-slate-700 shadow-xs">Sisi kiri lebih berat. Tambah ${left - right} kelereng ke kantong kanan agar seimbang!</div>`;
+      } else {
+        badge.classList.add('bg-blue-100', 'text-blue-900', 'border-blue-300');
+        icon.textContent = '↘️';
+        label.textContent = 'Kanan Lebih Berat';
+        autoSentence.textContent = `${left} ≠ ${right}`;
+        autoSentence.className = 'font-display text-xl sm:text-2xl font-bold text-blue-600';
+        banner.innerHTML = `<div class="px-4 py-2 rounded-2xl text-center font-bold text-xs sm:text-sm bg-white/90 border border-blue-200 text-slate-700 shadow-xs">Sisi kanan lebih berat. Kurangi ${right - left} kelereng di kanan atau tambah di kiri!</div>`;
+      }
+    }
+
+    /* =========================================================================
+       LOGIKA AKTIVITAS 2: KARTU PASANGAN SAMA DENGAN
+       ========================================================================= */
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function shuffleAct2Cards() {
+      stateAct2.cards = shuffleArray(stateAct2.cards);
+      stateAct2.selectedCardId = null;
+      renderAct2();
+    }
+
+    function toggleChallengeMode() {
+      stateAct2.challengeMode = !stateAct2.challengeMode;
+      const btn = document.getElementById('btnChallengeMode');
+      const badge = document.getElementById('act2ModeBadge');
+
+      if (stateAct2.challengeMode) {
+        // Tambahkan kartu tantangan jika belum ada
+        const existingIds = new Set(stateAct2.cards.map(c => c.id));
+        CHALLENGE_CARDS.forEach(ch => {
+          if (!existingIds.has(ch.id)) {
+            stateAct2.cards.push({ ...ch, group: null });
+          }
+        });
+        badge.textContent = 'Mode Tantangan (12 Kartu)';
+        btn.className = 'btn-3d px-4 py-2.5 rounded-2xl bg-purple-600 hover:bg-purple-700 text-white font-display font-bold text-sm sm:text-base border-2 border-purple-800 shadow-[0_3px_0_0_#581C87] flex items-center gap-1.5';
+      } else {
+        // Kembalikan ke 9 kartu utama materi
+        const baseIds = new Set(BASE_CARDS.map(c => c.id));
+        stateAct2.cards = stateAct2.cards.filter(c => baseIds.has(c.id));
+        badge.textContent = 'Mode Klasik (9 Kartu)';
+        btn.className = 'btn-3d px-4 py-2.5 rounded-2xl bg-purple-100 hover:bg-purple-200 text-purple-900 font-display font-bold text-sm sm:text-base border-2 border-purple-300 shadow-[0_3px_0_0_#C084FC] flex items-center gap-1.5';
+      }
+
+      stateAct2.selectedCardId = null;
+      [4, 6, 7].forEach(g => {
+        stateAct2.groupStatus[g] = null;
+        hideGroupFeedback(g);
+      });
+      renderAct2();
+    }
+
+    function resetAct2() {
+      stateAct2.cards = stateAct2.cards.map(c => ({ ...c, group: null }));
+      stateAct2.selectedCardId = null;
+      stateAct2.reasons = { 4: '', 6: '', 7: '' };
+      stateAct2.groupStatus = { 4: null, 6: null, 7: null };
+      [4, 6, 7].forEach(g => {
+        document.getElementById(`reason-${g}`).value = '';
+        hideGroupFeedback(g);
+      });
+      renderAct2();
+    }
+
+    function selectCard(cardId, event) {
+      if (event) event.stopPropagation();
+      if (stateAct2.selectedCardId === cardId) {
+        stateAct2.selectedCardId = null;
+      } else {
+        stateAct2.selectedCardId = cardId;
+      }
+      renderAct2();
+    }
+
+    function moveCardToGroup(cardId, targetGroup) {
+      const card = stateAct2.cards.find(c => c.id === cardId);
+      if (!card) return;
+      const oldGroup = card.group;
+      card.group = targetGroup;
+      stateAct2.selectedCardId = null;
+
+      if (oldGroup) {
+        stateAct2.groupStatus[oldGroup] = null;
+        hideGroupFeedback(oldGroup);
+      }
+      if (targetGroup) {
+        stateAct2.groupStatus[targetGroup] = null;
+        hideGroupFeedback(targetGroup);
+      }
+      renderAct2();
+    }
+
+    function handleGroupBoxClick(targetGroup) {
+      if (!stateAct2.selectedCardId) return;
+      moveCardToGroup(stateAct2.selectedCardId, targetGroup);
+    }
+
+    function handleDragStart(event, cardId) {
+      stateAct2.draggedCardId = cardId;
+      stateAct2.selectedCardId = cardId;
+      event.dataTransfer.effectAllowed = 'move';
+      event.dataTransfer.setData('text/plain', cardId);
+    }
+
+    function handleDragOver(event, groupNum = null) {
+      event.preventDefault();
+      event.dataTransfer.dropEffect = 'move';
+      if (groupNum) {
+        document.getElementById(`groupBox-${groupNum}`).classList.add('drop-active');
+      } else {
+        document.getElementById('cardPool').classList.add('drop-active');
+      }
+    }
+
+    function handleDragLeave(groupNum) {
+      document.getElementById(`groupBox-${groupNum}`).classList.remove('drop-active');
+    }
+
+    function handleDropToGroup(event, targetGroup) {
+      event.preventDefault();
+      document.getElementById(`groupBox-${targetGroup}`).classList.remove('drop-active');
+      const cardId = event.dataTransfer.getData('text/plain') || stateAct2.draggedCardId;
+      if (cardId) {
+        moveCardToGroup(cardId, targetGroup);
+      }
+      stateAct2.draggedCardId = null;
+    }
+
+    function handleDropToPool(event) {
+      event.preventDefault();
+      document.getElementById('cardPool').classList.remove('drop-active');
+      const cardId = event.dataTransfer.getData('text/plain') || stateAct2.draggedCardId;
+      if (cardId) {
+        moveCardToGroup(cardId, null);
+      }
+      stateAct2.draggedCardId = null;
+    }
+
+    function handleReasonInput(groupNum) {
+      const val = document.getElementById(`reason-${groupNum}`).value;
+      stateAct2.reasons[groupNum] = val;
+      if (stateAct2.groupStatus[groupNum] !== null) {
+        stateAct2.groupStatus[groupNum] = null;
+        updateGroupStatusBadge(groupNum);
+        updateAct2Summary();
+      }
+    }
+
+    function hideGroupFeedback(groupNum) {
+      const el = document.getElementById(`feedback-${groupNum}`);
+      el.classList.add('hidden');
+      el.textContent = '';
+    }
+
+    function showGroupFeedback(groupNum, type, message) {
+      const el = document.getElementById(`feedback-${groupNum}`);
+      el.classList.remove('hidden', 'bg-emerald-50', 'text-emerald-900', 'border-emerald-300', 'bg-rose-50', 'text-rose-900', 'border-rose-300', 'bg-amber-50', 'text-amber-900', 'border-amber-300');
+
+      if (type === 'success') {
+        el.classList.add('bg-emerald-50', 'text-emerald-900', 'border-emerald-300');
+      } else if (type === 'error') {
+        el.classList.add('bg-rose-50', 'text-rose-900', 'border-rose-300');
+      } else {
+        el.classList.add('bg-amber-50', 'text-amber-900', 'border-amber-300');
+      }
+      el.textContent = message;
+    }
+
+    function checkGroup(groupNum) {
+      const placedCards = stateAct2.cards.filter(c => c.group === groupNum);
+      const reasonText = stateAct2.reasons[groupNum].trim();
+
+      if (placedCards.length === 0) {
+        stateAct2.groupStatus[groupNum] = 'error';
+        updateGroupStatusBadge(groupNum);
+        showGroupFeedback(groupNum, 'error', `Masukkan dulu kartu yang bernilai ${groupNum} ke wadah ini ya!`);
+        updateAct2Summary();
+        return;
+      }
+
+      const wrongCards = placedCards.filter(c => c.value !== groupNum);
+      if (wrongCards.length > 0) {
+        const wrongLabels = wrongCards.map(c => `"${c.label}"`).join(', ');
+        stateAct2.groupStatus[groupNum] = 'error';
+        updateGroupStatusBadge(groupNum);
+        showGroupFeedback(
+          groupNum,
+          'error',
+          `Ada kartu yang belum tepat: ${wrongLabels} nilainya bukan ${groupNum}. Coba pindahkan ke kelompok yang sesuai!`
+        );
+        updateAct2Summary();
+        return;
+      }
+
+      if (placedCards.length < 2) {
+        stateAct2.groupStatus[groupNum] = 'warning';
+        updateGroupStatusBadge(groupNum);
+        showGroupFeedback(
+          groupNum,
+          'warning',
+          `Bagus, nilainya ${groupNum}! Tambahkan kartu lain yang juga bernilai ${groupNum} agar bisa membentuk pasangan "=" ya.`
+        );
+        updateAct2Summary();
+        return;
+      }
+
+      if (reasonText.length < 4) {
+        stateAct2.groupStatus[groupNum] = 'warning';
+        updateGroupStatusBadge(groupNum);
+        showGroupFeedback(
+          groupNum,
+          'warning',
+          `Kartu nilai ${groupNum} sudah tepat! Sekarang tuliskan alasan mengapa kartu-kartu ini dikelompokkan bersama.`
+        );
+        updateAct2Summary();
+        return;
+      }
+
+      stateAct2.groupStatus[groupNum] = 'correct';
+      updateGroupStatusBadge(groupNum);
+      const eqText = placedCards.map(c => c.label).join(' = ');
+      showGroupFeedback(
+        groupNum,
+        'success',
+        `Hebat! Kelompok nilai ${groupNum} tepat (${eqText}) dan alasanmu sudah terisi.`
+      );
+      updateAct2Summary();
+    }
+
+    function checkAllGroups() {
+      [4, 6, 7].forEach(g => checkGroup(g));
+    }
+
+    function updateGroupStatusBadge(groupNum) {
+      const badge = document.getElementById(`statusBadge-${groupNum}`);
+      const st = stateAct2.groupStatus[groupNum];
+
+      badge.className = 'text-xs font-extrabold px-2.5 py-1 rounded-full';
+      if (st === 'correct') {
+        badge.classList.add('bg-emerald-100', 'text-emerald-800');
+        badge.textContent = '✓ Tepat';
+      } else if (st === 'error') {
+        badge.classList.add('bg-rose-100', 'text-rose-800');
+        badge.textContent = '✗ Perlu Dicek';
+      } else if (st === 'warning') {
+        badge.classList.add('bg-amber-100', 'text-amber-800');
+        badge.textContent = '! Lengkapi';
+      } else {
+        badge.classList.add('bg-slate-100', 'text-slate-600');
+        badge.textContent = 'Belum diperiksa';
+      }
+    }
+
+    function updateAct2Summary() {
+      const correctCount = [4, 6, 7].filter(g => stateAct2.groupStatus[g] === 'correct').length;
+      const progressText = document.getElementById('act2ProgressText');
+
+      if (correctCount === 3) {
+        progressText.innerHTML =
+          `🎉 <span class="text-emerald-900 font-extrabold">Luar biasa! Semua 3 kelompok (Nilai 4, 6, dan 7) sudah tepat dan alasannya sudah lengkap!</span>`;
+      } else {
+        progressText.textContent =
+          `${correctCount} dari 3 kelompok sudah tepat dan memiliki alasan. Teruskan mengelompokkan kartu ya!`;
+      }
+    }
+
+    function createCardElement(card) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.draggable = true;
+      btn.ondragstart = (e) => handleDragStart(e, card.id);
+      btn.onclick = (e) => selectCard(card.id, e);
+
+      const isSelected = stateAct2.selectedCardId === card.id;
+      btn.className = [
+        'btn-3d px-4 py-2.5 rounded-2xl font-display text-lg sm:text-xl font-bold border-2 select-none cursor-grab active:cursor-grabbing flex items-center gap-2',
+        isSelected
+          ? 'bg-amber-300 text-slate-950 border-amber-700 shadow-[0_4px_0_0_#92400E] ring-4 ring-amber-200 -translate-y-0.5'
+          : 'bg-white hover:bg-amber-50 text-slate-800 border-slate-300 shadow-[0_3px_0_0_#CBD5E1]'
+      ].join(' ');
+
+      const labelSpan = document.createElement('span');
+      labelSpan.textContent = card.label;
+      btn.appendChild(labelSpan);
+
+      // Jika kartu sudah di dalam wadah kelompok, beri tombol cepat "×" untuk mengembalikan ke tumpukan
+      if (card.group !== null) {
+        const removeBtn = document.createElement('span');
+        removeBtn.title = 'Kembalikan ke tumpukan';
+        removeBtn.className = 'ml-1 w-5 h-5 rounded-full bg-slate-200 hover:bg-rose-500 hover:text-white text-slate-600 text-xs flex items-center justify-center font-sans font-extrabold';
+        removeBtn.textContent = '×';
+        removeBtn.onclick = (e) => {
+          e.stopPropagation();
+          moveCardToGroup(card.id, null);
+        };
+        btn.appendChild(removeBtn);
+      }
+
+      return btn;
+    }
+
+    function renderAct2() {
+      const poolEl = document.getElementById('cardPool');
+      const poolCards = stateAct2.cards.filter(c => c.group === null);
+
+      poolEl.innerHTML = '';
+      if (poolCards.length === 0) {
+        poolEl.innerHTML = `<p class="text-xs sm:text-sm font-bold text-emerald-700 w-full text-center py-4">✨ Semua kartu sudah dipindahkan ke wadah kelompok!</p>`;
+      } else {
+        poolCards.forEach(card => poolEl.appendChild(createCardElement(card)));
+      }
+
+      document.getElementById('unassignedCounter').textContent = `${poolCards.length} kartu tersisa`;
+
+      const hintEl = document.getElementById('selectedCardHint');
+      if (stateAct2.selectedCardId) {
+        const chosen = stateAct2.cards.find(c => c.id === stateAct2.selectedCardId);
+        hintEl.textContent = `✨ Kartu "${chosen.label}" terpilih! Ketuk wadah Kelompok Nilai 4, Nilai 6, atau Nilai 7 di bawah.`;
+        hintEl.classList.remove('hidden');
+      } else {
+        hintEl.classList.add('hidden');
+      }
+
+      // Render masing-masing kelompok (4, 6, 7)
+      [4, 6, 7].forEach(groupNum => {
+        const container = document.getElementById(`groupCards-${groupNum}`);
+        const eqEl = document.getElementById(`equation-${groupNum}`);
+        const groupCards = stateAct2.cards.filter(c => c.group === groupNum);
+
+        container.innerHTML = '';
+        if (groupCards.length === 0) {
+          container.innerHTML = `<p class="text-xs text-slate-400 font-semibold w-full text-center py-6">Letakkan kartu yang bernilai ${groupNum} di sini</p>`;
+          eqEl.textContent = '(Belum ada kartu)';
+        } else {
+          groupCards.forEach(card => container.appendChild(createCardElement(card)));
+          if (groupCards.length === 1) {
+            eqEl.textContent = `${groupCards[0].label} (bernilai ${groupCards[0].value})`;
+          } else {
+            eqEl.textContent = groupCards.map(c => c.label).join(' = ');
+          }
+        }
+
+        updateGroupStatusBadge(groupNum);
+      });
+
+      updateAct2Summary();
+    }
+
+    /* =========================================================================
+       INISIALISASI AWAL SAAT HALAMAN DIMUAT
+       ========================================================================= */
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAct1();
+      renderBalanceTable();
+      renderAct2();
+    });
+  </script>
+</body>
+</html>
